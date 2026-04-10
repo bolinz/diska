@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diska</title>
+    <link rel="stylesheet" href="./styles/app.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-card">
+          <p class="eyebrow">Diska</p>
+          <h1>See space clearly. Clean safely.</h1>
+          <p class="subtitle">Disk analysis, duplicate detection, and trash-only cleanup for macOS.</p>
+        </div>
+
+        <section class="launch-card">
+          <h2>Start A Scan</h2>
+          <div class="launch-actions">
+            <button id="scan-full">Scan Entire Disk</button>
+            <button id="scan-home" class="ghost">Scan Home Folder</button>
+          </div>
+          <label class="field">
+            <span>Custom path</span>
+            <div class="inline-row">
+              <input id="custom-path" placeholder="/Users/you/Downloads" />
+              <button id="choose-folder" class="ghost slim" type="button">Choose</button>
+            </div>
+          </label>
+          <button id="scan-custom" class="mint">Scan Custom Path</button>
+          <p id="scan-feedback" class="feedback">No scan running.</p>
+        </section>
+
+        <section class="launch-card">
+          <h2>Cleanup Queue</h2>
+          <p class="mini-copy">Review suggestions, select paths, preview impact, then move them to Trash.</p>
+          <div class="queue-summary">
+            <span id="selection-count">0 selected</span>
+            <strong id="selection-size">0 B</strong>
+          </div>
+          <div class="launch-actions">
+            <button id="preview-cleanup" class="ghost">Preview</button>
+            <button id="run-cleanup" class="danger">Move To Trash</button>
+          </div>
+          <div id="cleanup-preview" class="preview-box">Nothing selected.</div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">Diska 空间助手</p>
+            <h2>mac-first disk analysis with conservative cleanup rules</h2>
+          </div>
+          <div class="scan-status-card">
+            <span id="scan-status-label">Idle</span>
+            <strong id="scan-status-message">Start a scan to inspect your disk usage.</strong>
+            <div class="progress-rail"><div id="scan-progress-bar" class="progress-fill"></div></div>
+          </div>
+        </header>
+
+        <nav class="tab-bar">
+          <button class="tab active" data-view="overview">Overview</button>
+          <button class="tab" data-view="files">Files</button>
+          <button class="tab" data-view="duplicates">Duplicates</button>
+          <button class="tab" data-view="cleanup">Cleanup</button>
+          <button class="tab" data-view="ai">AI Assistant</button>
+          <button class="tab" data-view="history">History</button>
+        </nav>
+
+        <section class="view-grid" data-panel="overview">
+          <article class="summary-strip">
+            <div class="metric-card">
+              <span>Total Size</span>
+              <strong id="metric-size">0 B</strong>
+            </div>
+            <div class="metric-card">
+              <span>Files</span>
+              <strong id="metric-files">0</strong>
+            </div>
+            <div class="metric-card">
+              <span>Directories</span>
+              <strong id="metric-dirs">0</strong>
+            </div>
+            <div class="metric-card">
+              <span>Potential Savings</span>
+              <strong id="metric-reclaim">0 B</strong>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>Largest Directories</h3>
+                <p>Space-heavy folders across the scanned roots.</p>
+              </div>
+            </div>
+            <div id="directory-list" class="list-table empty-state">Run a scan to see directory pressure.</div>
+          </article>
+
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>File Types</h3>
+                <p>Grouped by extension.</p>
+              </div>
+            </div>
+            <div id="type-list" class="list-table empty-state">No type data yet.</div>
+          </article>
+        </section>
+
+        <section class="view-grid hidden" data-panel="files">
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>Large Files</h3>
+                <p>Files above the current large-file threshold.</p>
+              </div>
+            </div>
+            <div id="large-file-list" class="list-table empty-state">No large files yet.</div>
+          </article>
+
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>Inactive Files</h3>
+                <p>Older files surfaced for manual review.</p>
+              </div>
+            </div>
+            <div id="inactive-file-list" class="list-table empty-state">No inactive file candidates yet.</div>
+          </article>
+        </section>
+
+        <section class="view-grid hidden" data-panel="duplicates">
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>Exact Duplicate Groups</h3>
+                <p>Diska keeps the newest copy visible first and lets you select the rest.</p>
+              </div>
+            </div>
+            <div id="duplicate-groups" class="stack-list empty-state">No duplicates detected yet.</div>
+          </article>
+        </section>
+
+        <section class="view-grid hidden" data-panel="cleanup">
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>Cleanup Suggestions</h3>
+                <p>Low-risk categories only. Every action still requires your confirmation.</p>
+              </div>
+            </div>
+            <div id="cleanup-candidates" class="stack-list empty-state">No cleanup suggestions yet.</div>
+          </article>
+        </section>
+
+        <section class="view-grid hidden" data-panel="ai">
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>AI Assistant</h3>
+                <p>Reserved for decision support. It can summarize and prioritize, never delete.</p>
+              </div>
+            </div>
+            <div id="ai-config" class="banner">Provider unavailable.</div>
+            <label class="field">
+              <span>Ask about the current scan</span>
+              <textarea id="ai-question" rows="5" placeholder="What can I safely clean first?"></textarea>
+            </label>
+            <div class="launch-actions">
+              <button id="ask-ai" class="mint">Analyze With AI</button>
+            </div>
+            <div id="ai-answer" class="ai-answer">No AI analysis yet.</div>
+          </article>
+        </section>
+
+        <section class="view-grid hidden" data-panel="history">
+          <article class="panel-card">
+            <div class="section-head">
+              <div>
+                <h3>Cleanup History</h3>
+                <p>Recent Trash actions performed by Diska.</p>
+              </div>
+            </div>
+            <div id="history-list" class="stack-list empty-state">No cleanup history yet.</div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

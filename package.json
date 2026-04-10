@@ -1,0 +1,20 @@
+{
+  "name": "diska",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "python3 scripts/dev_server.py",
+    "build": "node scripts/build-frontend.mjs",
+    "check:rust": "sh -c 'cd src-tauri && cargo check'",
+    "test:rust": "sh -c 'cd src-tauri && cargo test'",
+    "test:frontend": "node --test tests/*.test.mjs",
+    "test": "npm run test:rust && npm run test:frontend",
+    "ci": "npm run build && npm run test",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "jsdom": "^29.0.1"
+  }
+}
